@@ -1,0 +1,6 @@
+{
+  "name": "Animefy",
+  "description": "تطبيق لمشاهدة الأنمي بجودة عالية مع حفظ المفضلة وتحميل الحلقات وتنبيهات الحلقات الجديدة ومسؤول متصل بـ Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

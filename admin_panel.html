@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم Animefy | إدارة الأنمي والاشعارات</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Custom Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0A0A0C;
+    }
+  </style>
+</head>
+<body class="text-gray-200">
+
+  <!-- Header -->
+  <header class="border-b border-gray-800 bg-black/50 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-orange-600 rounded-lg flex items-center justify-center font-black text-xl text-white">
+          A
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white uppercase">Animefy <span class="text-orange-500 text-sm">لوحة الإدارة</span></h1>
+          <p class="text-xs text-gray-400">إدارة الأنميات، الحلقات، والتنبيهات المباشرة</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="px-3 py-1 bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 text-xs font-bold rounded-full flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          متصل بـ Firebase Realtime Database
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- Left column: Add/Edit Forms (4 cols) -->
+    <section class="lg:col-span-5 flex flex-col gap-8">
+      
+      <!-- Section 1: Add Anime Form -->
+      <div class="bg-[#141418] p-6 rounded-2xl border border-gray-800">
+        <h2 class="text-lg font-bold text-white border-b border-gray-800 pb-3 mb-4 flex items-center gap-2">
+          <span class="text-orange-500">➕</span> إضافة أنمي جديد
+        </h2>
+        <form id="anime-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-1">المعرف الفريد (ID بالإنجليزية دون مسافات)*</label>
+            <input type="text" id="anime-id" required placeholder="مثال: solo_leveling" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-400 mb-1">العنوان بالعربية*</label>
+              <input type="text" id="anime-title-ar" required placeholder="مثال: سولو ليفيلينغ" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-400 mb-1">العنوان بالإنجليزية</label>
+              <input type="text" id="anime-title-en" placeholder="Solo Leveling" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-1">رابط صورة الغلاف (Banner Image URL)*</label>
+            <input type="url" id="anime-banner" required placeholder="https://images.unsplash.com/..." class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-400 mb-1">التصنيف (النوع)*</label>
+              <input type="text" id="anime-genre" required placeholder="خيال / أكشن" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-400 mb-1">التقييم (0-10)*</label>
+              <input type="number" id="anime-rating" step="0.1" min="0" max="10" required placeholder="9.2" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-400 mb-1">الحالة*</label>
+              <select id="anime-status" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                <option value="مستمر">مستمر</option>
+                <option value="منتهي">منتهي</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-1">الوصف بالعربية*</label>
+            <textarea id="anime-desc-ar" required rows="3" placeholder="اكتب قصة الأنمي بالكامل هنا..." class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-1">الوصف بالإنجليزية</label>
+            <textarea id="anime-desc-en" rows="2" placeholder="Description in English..." class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500"></textarea>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="anime-featured" class="w-4 h-4 text-orange-600 border-gray-800 bg-[#1A1A22] rounded focus:ring-orange-500">
+            <label for="anime-featured" class="text-xs font-semibold text-gray-400">تثبيت كعرض متميز في الواجهة الرئيسية (Featured Hero)</label>
+          </div>
+          <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-lg text-sm transition-colors mt-2">
+            حفظ الأنمي بقاعدة البيانات 💾
+          </button>
+        </form>
+      </div>
+
+      <!-- Section 2: Add Episode Form -->
+      <div class="bg-[#141418] p-6 rounded-2xl border border-gray-800">
+        <h2 class="text-lg font-bold text-white border-b border-gray-800 pb-3 mb-4 flex items-center gap-2">
+          <span class="text-orange-500">🎬</span> إضافة حلقة لـ أنمي محدد
+        </h2>
+        <form id="episode-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-1">اختر الأنمي*</label>
+            <select id="episode-anime-select" required class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+              <option value="">-- اختر الأنمي الهدف --</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-400 mb-1">رقم الحلقة*</label>
+              <input type="number" id="episode-num" required placeholder="مثال: 5" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-400 mb-1">عنوان الحلقة بالعربية</label>
+              <input type="text" id="episode-title-ar" placeholder="مثال: ألم هاشيرا" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-400 mb-1">عنوان الحلقة بالإنجليزية</label>
+              <input type="text" id="episode-title-en" placeholder="Pain of Water" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-400 mb-1">رابط الفيديو المباشر (Direct Video Stream URL)*</label>
+            <input type="url" id="episode-url" required placeholder="https://commondatastorage.googleapis.com/...mp4" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-400 mb-1">حجم ملف الحلقة للتحميل*</label>
+              <input type="text" id="episode-size" required placeholder="مثال: 125MB" class="w-full bg-[#1A1A22] border border-gray-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div class="flex items-end">
+              <div class="flex items-center gap-2 mb-2">
+                <input type="checkbox" checked id="episode-push-notify" class="w-4 h-4 text-orange-600 border-gray-800 bg-[#1A1A22] rounded focus:ring-orange-500">
+                <label for="episode-push-notify" class="text-xs font-semibold text-gray-400">بث تنبيه عاجل للمستخدمين 🔔</label>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-lg text-sm transition-colors mt-2">
+            إضافة الحلقة وإرسال التنبيه 🚀
+          </button>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- Right column: Database Real-time Inspection (7 cols) -->
+    <section class="lg:col-span-7 space-y-8">
+      
+      <!-- Real-time Anime List -->
+      <div class="bg-[#141418] p-6 rounded-2xl border border-gray-800">
+        <h2 class="text-lg font-bold text-white border-b border-gray-800 pb-3 mb-4 flex items-center justify-between">
+          <span>📋 الأنميات المتواجدة حالياً بقاعدة البيانات</span>
+          <span id="anime-count" class="text-xs bg-orange-950 text-orange-400 border border-orange-500/20 px-2.5 py-0.5 rounded-full font-bold">0 أنميات</span>
+        </h2>
+        <div id="anime-list-container" class="space-y-4 max-h-[700px] overflow-y-auto pr-1">
+          <p class="text-center text-gray-500 text-sm py-8">جاري جلب وتحميل البيانات من Firebase...</p>
+        </div>
+      </div>
+
+      <!-- Real-time Notifications Alert List -->
+      <div class="bg-[#141418] p-6 rounded-2xl border border-gray-800">
+        <div class="flex items-center justify-between border-b border-gray-800 pb-3 mb-4">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>🔔 التنبيهات المباشرة المرسلة مؤخراً</span>
+          </h2>
+          <button id="clear-notifications" class="text-xs text-red-500 hover:text-red-400 font-bold">حذف جميع التنبيهات 🗑️</button>
+        </div>
+        <div id="notifications-list-container" class="space-y-2 max-h-[300px] overflow-y-auto">
+          <p class="text-center text-gray-500 text-sm py-4">لا توجد تنبيهات حالياً</p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Firebase JavaScript Module Connection -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+    import { getDatabase, ref, set, push, remove, onValue, get } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+
+    // Provided Firebase Web Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfGLNhCwLr_gAxV9LRz0Ppm7Feb-iZYt4",
+      authDomain: "studio-1737295542-906cd.firebaseapp.com",
+      databaseURL: "https://studio-1737295542-906cd-default-rtdb.firebaseio.com",
+      projectId: "studio-1737295542-906cd",
+      storageBucket: "studio-1737295542-906cd.firebasestorage.app",
+      messagingSenderId: "986728437294",
+      appId: "1:986728437294:web:56e4bbd5ce2ff50448b1bf"
+    };
+
+    // Initialize Database
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // DOM Elements
+    const animeForm = document.getElementById('anime-form');
+    const episodeForm = document.getElementById('episode-form');
+    const animeListContainer = document.getElementById('anime-list-container');
+    const notificationsListContainer = document.getElementById('notifications-list-container');
+    const episodeAnimeSelect = document.getElementById('episode-anime-select');
+    const animeCountBadge = document.getElementById('anime-count');
+    const clearNotificationsBtn = document.getElementById('clear-notifications');
+
+    // Keep cached state
+    let globalAnimeList = {};
+
+    // 1. Fetch and listen to Anime List change
+    onValue(ref(db, 'anime'), (snapshot) => {
+      const data = snapshot.val();
+      animeListContainer.innerHTML = '';
+      episodeAnimeSelect.innerHTML = '<option value="">-- اختر الأنمي الهدف --</option>';
+
+      if (!data) {
+        animeCountBadge.innerText = '0 أنميات';
+        animeListContainer.innerHTML = `
+          <div class="text-center text-gray-500 text-sm py-12 border border-dashed border-gray-800 rounded-xl">
+            قاعدة البيانات فارغة حالياً. ابدأ بإضافة أول أنمي بالنموذج الأيمن لتظهر على الفور بالتطبيق!
+          </div>`;
+        return;
+      }
+
+      globalAnimeList = data;
+      const keys = Object.keys(data);
+      animeCountBadge.innerText = `${keys.length} أنميات مضافة`;
+
+      keys.forEach((key) => {
+        const anime = data[key];
+        const episodes = anime.episodes || [];
+        const epCount = Array.isArray(episodes) ? episodes.length : Object.keys(episodes).length;
+
+        // Populate Add Episode selector
+        const option = document.createElement('option');
+        option.value = anime.id;
+        option.innerText = anime.titleAr;
+        episodeAnimeSelect.appendChild(option);
+
+        // Populate Admin Anime List Cards
+        const card = document.createElement('div');
+        card.className = "flex gap-4 p-4 bg-[#1C1C22] border border-gray-800 rounded-xl hover:border-gray-700 transition-all relative group";
+        card.innerHTML = `
+          <img src="${anime.bannerUrl}" class="w-20 h-28 object-cover rounded-lg bg-gray-900 border border-gray-800" alt="${anime.titleAr}">
+          <div class="flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                  ${anime.titleAr}
+                  <span class="text-xs text-gray-400 font-normal">(${anime.title})</span>
+                </h3>
+                <button class="delete-anime text-xs bg-red-950/50 hover:bg-red-900/60 text-red-400 px-2.5 py-1 rounded border border-red-500/20" data-id="${anime.id}">حذف 🗑️</button>
+              </div>
+              <p class="text-xs text-orange-500 font-bold mt-1">${anime.genre} • ⭐ ${anime.rating} • ${anime.status}</p>
+              <p class="text-xs text-gray-400 mt-2 line-clamp-2">${anime.descriptionAr}</p>
+            </div>
+            
+            <!-- Episodes panel inside anime -->
+            <div class="mt-3 pt-3 border-t border-gray-800">
+              <h4 class="text-xs font-bold text-gray-300 flex items-center justify-between">
+                <span>الحلقات المرفوعة (${epCount})</span>
+                <span class="text-[10px] text-gray-500 font-mono">ID: ${anime.id}</span>
+              </h4>
+              <div class="flex flex-wrap gap-1.5 mt-2" id="episodes-pill-${anime.id}">
+                <!-- Episodes tags inserted here -->
+              </div>
+            </div>
+          </div>
+        `;
+        animeListContainer.appendChild(card);
+
+        // Render Episodes tags inside each Anime
+        const epContainer = document.getElementById(`episodes-pill-${anime.id}`);
+        if (epCount === 0) {
+          epContainer.innerHTML = '<span class="text-[10px] text-gray-600">لا توجد حلقات مضافة بعد</span>';
+        } else {
+          const episodesList = Array.isArray(episodes) ? episodes : Object.values(episodes);
+          episodesList.forEach((ep) => {
+            const epTag = document.createElement('span');
+            epTag.className = "text-[10px] bg-orange-950/40 text-orange-400 border border-orange-500/20 px-2 py-0.5 rounded flex items-center gap-1 font-bold";
+            epTag.innerHTML = `حلقة ${ep.episodeNumber} <button class="delete-ep text-red-500 font-bold hover:text-red-400" data-anime-id="${anime.id}" data-ep-id="${ep.episodeId}">×</button>`;
+            epContainer.appendChild(epTag);
+          });
+        }
+      });
+
+      // Hook up Delete Anime Action listeners
+      document.querySelectorAll('.delete-anime').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.getAttribute('data-id');
+          if (confirm(`هل أنت متأكد من حذف أنمي "${data[id]?.titleAr}" وجميع حلقاته الملحقة نهائياً؟`)) {
+            remove(ref(db, `anime/${id}`)).then(() => alert('تم حذف الأنمي بنجاح.'));
+          }
+        });
+      });
+
+      // Hook up Delete Episode Action listeners
+      document.querySelectorAll('.delete-ep').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const animeId = btn.getAttribute('data-anime-id');
+          const epId = btn.getAttribute('data-ep-id');
+          
+          if (confirm("هل تريد حذف هذه الحلقة؟")) {
+            // Find episode index to remove
+            const anime = globalAnimeList[animeId];
+            if (anime && anime.episodes) {
+              const currentEps = Array.isArray(anime.episodes) ? anime.episodes : Object.values(anime.episodes);
+              const updatedEps = currentEps.filter(ep => ep.episodeId !== epId);
+              
+              set(ref(db, `anime/${animeId}/episodes`), updatedEps)
+                .then(() => alert('تم إزالة الحلقة بنجاح.'));
+            }
+          }
+        });
+      });
+
+    });
+
+    // 2. Fetch and listen to Notifications alerts list
+    onValue(ref(db, 'notifications'), (snapshot) => {
+      const data = snapshot.val();
+      notificationsListContainer.innerHTML = '';
+
+      if (!data) {
+        notificationsListContainer.innerHTML = '<p class="text-center text-gray-600 text-xs py-6">لا توجد تنبيهات مرسلة بعد بقاعدة البيانات</p>';
+        return;
+      }
+
+      const list = Object.keys(data).map(k => ({ key: k, ...data[k] })).reverse();
+      list.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = "p-3 bg-[#1A1A22] border border-gray-850 rounded-lg flex items-center justify-between text-xs";
+        row.innerHTML = `
+          <div>
+            <span class="text-orange-500 font-bold">🔔 إشعار:</span>
+            تم بث الحلقة <span class="font-bold text-white">${item.episodeNumber}</span> من أنمي 
+            <span class="font-bold text-white">${item.animeTitleAr}</span> بجودة عالية.
+          </div>
+          <button class="delete-notification text-red-400 hover:text-red-300 font-bold" data-key="${item.key}">🗑️</button>
+        `;
+        notificationsListContainer.appendChild(row);
+      });
+
+      // Hook up Delete single Notification Action
+      document.querySelectorAll('.delete-notification').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const key = btn.getAttribute('data-key');
+          remove(ref(db, `notifications/${key}`));
+        });
+      });
+    });
+
+    // 3. Clear all Notifications Click Handler
+    clearNotificationsBtn.addEventListener('click', () => {
+      if (confirm("هل تريد إفراغ ومسح جميع سجلات التنبيهات؟")) {
+        remove(ref(db, 'notifications')).then(() => alert('تم تفريغ التنبيهات بنجاح.'));
+      }
+    });
+
+    // 4. Submit Anime Form
+    animeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const animeId = document.getElementById('anime-id').value.trim();
+      const titleAr = document.getElementById('anime-title-ar').value.trim();
+      const titleEn = document.getElementById('anime-title-en').value.trim() || animeId;
+      const bannerUrl = document.getElementById('anime-banner').value.trim();
+      const genre = document.getElementById('anime-genre').value.trim();
+      const rating = parseFloat(document.getElementById('anime-rating').value.trim());
+      const status = document.getElementById('anime-status').value;
+      const descAr = document.getElementById('anime-desc-ar').value.trim();
+      const descEn = document.getElementById('anime-desc-en').value.trim() || descAr;
+      const isFeatured = document.getElementById('anime-featured').checked;
+
+      // Validate inputs
+      if (!animeId) return;
+
+      const animeData = {
+        id: animeId,
+        title: titleEn,
+        titleAr: titleAr,
+        bannerUrl: bannerUrl,
+        genre: genre,
+        rating: rating,
+        status: status,
+        description: descEn,
+        descriptionAr: descAr,
+        isFeatured: isFeatured
+      };
+
+      // Keep existing episodes if any when updating
+      if (globalAnimeList[animeId] && globalAnimeList[animeId].episodes) {
+        animeData.episodes = globalAnimeList[animeId].episodes;
+      } else {
+        animeData.episodes = [];
+      }
+
+      set(ref(db, `anime/${animeId}`), animeData)
+        .then(() => {
+          alert('تم حفظ الأنمي بنجاح!');
+          animeForm.reset();
+        })
+        .catch(err => alert('فشل الحفظ: ' + err.message));
+    });
+
+    // 5. Submit Episode Form
+    episodeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const animeId = document.getElementById('episode-anime-select').value;
+      const epNum = parseInt(document.getElementById('episode-num').value.trim());
+      const titleAr = document.getElementById('episode-title-ar').value.trim() || `الحلقة ${epNum}`;
+      const titleEn = document.getElementById('episode-title-en').value.trim() || `Episode ${epNum}`;
+      const videoUrl = document.getElementById('episode-url').value.trim();
+      const fileSize = document.getElementById('episode-size').value.trim() || "120MB";
+      const pushNotification = document.getElementById('episode-push-notify').checked;
+
+      if (!animeId) {
+        alert('يرجى اختيار الأنمي الهدف أولاً!');
+        return;
+      }
+
+      const anime = globalAnimeList[animeId];
+      if (!anime) return;
+
+      const epId = `${animeId}_ep_${epNum}`;
+      const newEpisode = {
+        episodeId: epId,
+        episodeNumber: epNum,
+        episodeTitle: titleEn,
+        episodeTitleAr: titleAr,
+        videoUrl: videoUrl,
+        fileSize: fileSize
+      };
+
+      // Get current list of episodes
+      const currentEps = anime.episodes ? (Array.isArray(anime.episodes) ? [...anime.episodes] : Object.values(anime.episodes)) : [];
+      
+      // Prevent duplicates, replace if matches number
+      const index = currentEps.findIndex(ep => ep.episodeNumber === epNum);
+      if (index !== -1) {
+        currentEps[index] = newEpisode;
+      } else {
+        currentEps.push(newEpisode);
+      }
+
+      // 1. Update Anime episodes
+      set(ref(db, `anime/${animeId}/episodes`), currentEps)
+        .then(() => {
+          alert('تم رفع الحلقة بنجاح!');
+          
+          // 2. Optional: Push Notification
+          if (pushNotification) {
+            const notifRef = push(ref(db, 'notifications'));
+            set(notifRef, {
+              id: notifRef.key,
+              animeId: animeId,
+              animeTitleAr: anime.titleAr,
+              episodeNumber: epNum,
+              timestamp: Date.now()
+            });
+          }
+
+          episodeForm.reset();
+        })
+        .catch(err => alert('خطأ في إرسال الحلقة: ' + err.message));
+    });
+
+  </script>
+</body>
+</html>
